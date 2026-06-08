@@ -1,0 +1,7 @@
+{
+  "name": "AframeNasa",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
