@@ -1,20 +1,212 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+  <ion-toolbar color="dark">
+    <ion-title>🔭 NASA — Cosmos VR</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="loadApodList()" [disabled]="isLoading">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" color="dark">
+
   <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
+    <ion-toolbar color="dark">
+      <ion-title size="large">Cosmos VR</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent" color="light"></ion-spinner>
+    <p>Cargando imágenes del cosmos…</p>
   </div>
+
+  <ion-note *ngIf="errorMessage" color="danger" class="error-note">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    {{ errorMessage }}
+  </ion-note>
+
+  <ion-list *ngIf="!isLoading && apodList.length > 0" lines="full">
+
+    <ion-item-divider color="medium" sticky>
+      <ion-label>Imágenes Astronómicas — Toca para explorar en VR</ion-label>
+    </ion-item-divider>
+
+    <ion-item
+      *ngFor="let item of apodList"
+      button
+      detail="true"
+      color="dark"
+      (click)="onItemClick(item)"
+      [disabled]="isLoadingDetail"
+    >
+      <ion-thumbnail slot="start">
+        <img
+          [src]="getProxiedUrl(item.url)"
+          [alt]="item.title"
+          loading="lazy"
+          style="object-fit: cover; border-radius: 4px;"
+        />
+      </ion-thumbnail>
+
+      <ion-label class="ion-text-wrap">
+        <h2>{{ item.title }}</h2>
+        <p>📅 {{ formatDate(item.date) }}</p>
+        <p class="item-excerpt">{{ item.explanation | slice:0:90 }}…</p>
+      </ion-label>
+
+      <ion-spinner
+        *ngIf="isLoadingDetail"
+        slot="end"
+        name="dots"
+        color="primary"
+      ></ion-spinner>
+    </ion-item>
+
+  </ion-list>
+
+  <div *ngIf="!isLoading && apodList.length === 0 && !errorMessage" class="empty-state">
+    <ion-icon name="planet-outline" size="large"></ion-icon>
+    <p>No se encontraron imágenes astronómicas.</p>
+  </div>
+
+  <ion-modal
+    #vrModal
+    [backdropDismiss]="true"
+    (willDismiss)="onModalWillDismiss()"
+    (didDismiss)="onModalDidDismiss()"
+  >
+    <ng-template>
+
+      <ion-header>
+        <ion-toolbar color="dark">
+          <ion-title *ngIf="selectedApod">
+            {{ selectedApod.title | slice:0:30 }}{{ selectedApod.title?.length > 30 ? '…' : '' }}
+          </ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()" fill="clear" color="light">
+              <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content color="dark" *ngIf="showVrContent && selectedApod">
+
+        <ion-card color="dark" class="vr-card">
+
+          <ion-card-header>
+            <ion-card-subtitle color="medium">
+              📅 {{ formatDate(selectedApod.date) }}
+              <span *ngIf="selectedApod.copyright"> · © {{ selectedApod.copyright }}</span>
+            </ion-card-subtitle>
+            <ion-card-title>{{ selectedApod.title }}</ion-card-title>
+          </ion-card-header>
+
+          <div class="aframe-container">
+            <a-scene
+              embedded
+              vr-mode-ui="enabled: false"
+              renderer="antialias: true; colorManagement: true"
+              loading-screen="dotsColor: white; backgroundColor: #0a0a1a"
+              device-orientation-permission-ui="enabled: false"
+            >
+              <a-sky
+                [attr.src]="getProxiedUrl(selectedApod.url)"
+                rotation="0 0 0"
+              ></a-sky>
+
+              <a-light
+                type="ambient"
+                [attr.color]="getTitleColor(selectedApod.title)"
+                intensity="0.8"
+              ></a-light>
+
+              <a-light
+                type="directional"
+                color="#ffffff"
+                intensity="0.6"
+                position="1 2 1"
+              ></a-light>
+
+              <a-entity
+                position="0 1.8 -3"
+                [attr.text]="'value: ' + selectedApod.title + '; color: #ffffff; align: center; width: 5; wrapCount: 30'"
+              ></a-entity>
+
+              <a-sphere
+                position="0 1.2 -4"
+                radius="0.9"
+                [attr.src]="getProxiedUrl(selectedApod.hdurl || selectedApod.url)"
+                roughness="0.8"
+                metalness="0.1"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 18000; easing: linear"
+              ></a-sphere>
+
+              <a-plane
+                position="0 0 -4"
+                rotation="-90 0 0"
+                width="10"
+                height="10"
+                [attr.color]="getTitleColor(selectedApod.title)"
+                opacity="0.6"
+                roughness="0.9"
+              ></a-plane>
+
+              <a-camera
+                look-controls="enabled: true; mouseEnabled: true; touchEnabled: true; magicWindowTrackingEnabled: true; pointerLockEnabled: false"
+                wasd-controls="enabled: false"
+                position="0 1.6 0"
+              ></a-camera>
+
+            </a-scene>
+          </div>
+
+          <ion-card-content>
+
+            <div *ngIf="isTranslating" class="loading-container">
+              <ion-spinner name="dots" color="primary"></ion-spinner>
+              <p>Traduciendo descripción al español…</p>
+            </div>
+
+            <p *ngIf="!isTranslating" class="explanation-text">
+              {{ explanationText }}
+            </p>
+
+            <div class="chip-row">
+              <ion-chip color="primary" outline="true">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <ion-label>{{ selectedApod.date }}</ion-label>
+              </ion-chip>
+              <ion-chip *ngIf="selectedApod.copyright" color="secondary" outline="true">
+                <ion-icon name="person-outline"></ion-icon>
+                <ion-label>{{ selectedApod.copyright }}</ion-label>
+              </ion-chip>
+              <ion-chip color="tertiary" outline="true">
+                <ion-icon name="image-outline"></ion-icon>
+                <ion-label>{{ translateMediaType(selectedApod.media_type) }}</ion-label>
+              </ion-chip>
+            </div>
+
+            <ion-button
+              expand="block"
+              color="medium"
+              fill="outline"
+              (click)="closeModal()"
+              class="close-btn"
+            >
+              <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+              Cerrar Explorador VR
+            </ion-button>
+
+          </ion-card-content>
+
+        </ion-card>
+
+      </ion-content>
+
+    </ng-template>
+  </ion-modal>
+
 </ion-content>

@@ -1,27 +1,200 @@
-#container {
-  text-align: center;
+// ─── Loading state ─────────────────────────────────────────────────────────
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
 
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+  p {
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+    margin: 0;
+  }
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+// ─── Error note ─────────────────────────────────────────────────────────────
+.error-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
 }
 
-#container p {
-  font-size: 16px;
-  line-height: 22px;
+// ─── Empty state ────────────────────────────────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: var(--ion-color-medium);
+  gap: 12px;
 
-  color: #8c8c8c;
+  ion-icon {
+    font-size: 3rem;
+    opacity: 0.5;
+  }
 
+  p {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+}
+
+// ─── List item excerpt ───────────────────────────────────────────────────────
+.item-excerpt {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+// ─── VR Card dentro del modal ───────────────────────────────────────────────
+.vr-card {
   margin: 0;
+  border-radius: 0;
 }
 
-#container a {
-  text-decoration: none;
+// ─── Contenedor de la escena A-Frame ────────────────────────────────────────
+// Es CRÍTICO que tenga height definido; de lo contrario A-Frame no renderiza.
+.aframe-container {
+  width: 100%;
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: #0a0a1a;
+
+  a-scene {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
+
+// ─── Texto de explicación ────────────────────────────────────────────────────
+.explanation-text {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ion-color-light-shade);
+  margin-bottom: 16px;
+}
+
+// ─── Chips de metadatos ──────────────────────────────────────────────────────
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+// ─── Botón de cierre inferior ───────────────────────────────────────────────
+.close-btn {
+  margin-top: 8px;
+}
+.aframe-container {
+  width: 100%;
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: #0a0a1a;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  a-scene {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  canvas {
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none;
+    pointer-events: auto !important;
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+
+  p {
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+}
+
+.error-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: var(--ion-color-medium);
+  gap: 12px;
+
+  ion-icon {
+    font-size: 3rem;
+    opacity: 0.5;
+  }
+
+  p {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+}
+
+.item-excerpt {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+.vr-card {
+  margin: 0;
+  border-radius: 0;
+}
+
+.explanation-text {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ion-color-light-shade);
+  margin-bottom: 16px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.close-btn {
+  margin-top: 8px;
 }
